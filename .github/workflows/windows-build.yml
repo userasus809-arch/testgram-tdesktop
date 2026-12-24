@@ -66,6 +66,10 @@ jobs:
           lit = '\\n\\\n'.join(lines)
           edit(f, '-----BEGIN RSA PUBLIC KEY-----.*?-----END RSA PUBLIC KEY-----', lambda m: lit)
           edit('Telegram/build/prepare/prepare.py', 'mingw-w64-x86_64-diffutils', lambda m: 'diffutils')
+          edit('Telegram/build/prepare/prepare.py', r'([ \t]*)bash --login \.\./patches/build_libvpx_win\.sh', lambda m: ''.join(m.group(1) + c + '\n' for c in (
+              r'%SystemRoot%\\System32\\curl.exe -fsSLo nasm.zip https://www.nasm.us/pub/nasm/releasebuilds/2.16.03/win64/nasm-2.16.03-win64.zip',
+              r'%SystemRoot%\\System32\\tar.exe -xf nasm.zip',
+              r'SET "PATH=%cd%\\nasm-2.16.03;%PATH%"')) + m.group(1) + 'bash --login ../patches/build_libvpx_win.sh')
           PY
 
       - name: First set up.
@@ -259,4 +263,4 @@ jobs:
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
         with:
           name: ${{ env.ARTIFACT_NAME }}
-          path: artifact\v
+          path: artifact\
