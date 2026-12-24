@@ -65,6 +65,7 @@ jobs:
           edit(f, 'YOUR_SERVER_IP', lambda m: ip)
           lit = '\\n\\\n'.join(lines)
           edit(f, '-----BEGIN RSA PUBLIC KEY-----.*?-----END RSA PUBLIC KEY-----', lambda m: lit)
+          edit('Telegram/build/prepare/prepare.py', 'mingw-w64-x86_64-diffutils', lambda m: 'diffutils')
           PY
 
       - name: First set up.
