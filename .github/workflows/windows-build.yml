@@ -137,8 +137,16 @@ jobs:
         env:
           GYP_MSVS_OVERRIDE_PATH: 'C:\Program Files\Microsoft Visual Studio\2022\Enterprise\'
           GYP_MSVS_VERSION: 2022
+        shell: pwsh
         run: |
-          %TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent ${{ matrix.qt }}
+          $log = "$env:TBUILD\prepare.log"
+          cmd /c "%TBUILD%\%REPO_NAME%\Telegram\build\prepare\win.bat skip-release silent ${{ matrix.qt }} 2>&1" | Tee-Object -FilePath $log
+          if ($LASTEXITCODE -ne 0) {
+            Write-Host "`n========== ERRORS =========="
+            Select-String -Path $log -Pattern 'error [A-Z]+\d+', 'fatal error', ': error', '\*\*\*' |
+              Select-Object -First 40 | ForEach-Object { $_.Line }
+            exit 1
+          }
 
       - name: Save ThirdParty cache.
         if: always() && steps.cache-third-party.conclusion == 'success'
@@ -251,4 +259,4 @@ jobs:
         if: (env.UPLOAD_ARTIFACT == 'true') || (github.ref == 'refs/heads/nightly')
         with:
           name: ${{ env.ARTIFACT_NAME }}
-          path: artifact\
+          path: artifact\v
